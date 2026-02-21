@@ -15,31 +15,44 @@ type OptionProps = {
 
 export const Option = (props: OptionProps) => {
 	const {
-		option: { value, title, optionClassName, className },
+		option: { value, title, optionClassName, className, disabled },
 		onClick,
 	} = props;
+
 	const optionRef = useRef<HTMLLIElement>(null);
+	const isDisabled = disabled === true;
 
 	const handleClick =
 		(clickedValue: OptionType['value']): MouseEventHandler<HTMLLIElement> =>
 		() => {
+			if (isDisabled) return;
 			onClick(clickedValue);
 		};
 
 	useEnterOptionSubmit({
 		optionRef,
 		value,
-		onClick,
+		onClick: (clickedValue) => {
+			if (isDisabled) return;
+			onClick(clickedValue);
+		},
 	});
 
 	return (
 		<li
-			className={clsx(styles.option, styles[optionClassName || ''])}
+			className={clsx(
+				styles.option,
+				styles[optionClassName || ''],
+				isDisabled && styles.optionDisabled
+			)}
 			value={value}
 			onClick={handleClick(value)}
 			tabIndex={0}
+			aria-disabled={isDisabled}
 			data-testid={`select-option-${value}`}
 			ref={optionRef}>
+			{isDisabled && <span className={styles.disabledOverlay} />}
+
 			<Text family={isFontFamilyClass(className) ? className : undefined}>
 				{title}
 			</Text>
